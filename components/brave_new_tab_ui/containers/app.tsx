@@ -42,12 +42,13 @@ function DefaultPage (props: Props) {
   })
 
   React.useEffect(() => {
+    if (newTabData.isIncognito) return
     try {
       window.localStorage.setItem('brave-site-marker.mode.v1', siteMarkerMode ? '1' : '0')
     } catch {
       // Private profiles may disable persistent storage.
     }
-  }, [siteMarkerMode])
+  }, [siteMarkerMode, newTabData.isIncognito])
 
   if (siteMarkerMode && !newTabData.isIncognito) {
     return <SiteMarkerPage onExit={() => setSiteMarkerMode(false)} />
