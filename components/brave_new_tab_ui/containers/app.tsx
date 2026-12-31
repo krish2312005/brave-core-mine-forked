@@ -50,58 +50,42 @@ function DefaultPage (props: Props) {
     }
   }, [siteMarkerMode, newTabData.isIncognito])
 
+  const siteMarkerButton = !newTabData.isIncognito ? (
+    <button
+      type="button"
+      style={{
+        position: 'fixed',
+        top: 14,
+        left: 16,
+        zIndex: 900,
+        height: 36,
+        padding: '0 13px',
+        border: '1px solid #40594a',
+        borderRadius: 9,
+        background: '#18251d',
+        color: '#e5f1e8',
+        fontSize: 12,
+        fontWeight: 600,
+        cursor: 'pointer'
+      }}
+      onClick={() => setSiteMarkerMode(true)}
+    >
+      Open Site Marker
+    </button>
+  ) : null
+
   if (siteMarkerMode && !newTabData.isIncognito) {
     return <SiteMarkerPage onExit={() => setSiteMarkerMode(false)} />
   }
 
   // don't render if user prefers an empty page
   if (props.newTabData.showEmptyPage && !props.newTabData.isIncognito) {
-    return (
-      <button
-        style={{
-          position: 'fixed',
-          top: 14,
-          left: 16,
-          zIndex: 900,
-          height: 36,
-          padding: '0 13px',
-          border: '1px solid #40594a',
-          borderRadius: 9,
-          background: '#18251d',
-          color: '#e5f1e8',
-          fontSize: 12,
-          fontWeight: 600,
-          cursor: 'pointer'
-        }}
-        onClick={() => setSiteMarkerMode(true)}
-      >
-        Open Site Marker
-      </button>
-    )
+    return siteMarkerButton
   }
 
   return (
     <>
-      <button
-        style={{
-          position: 'fixed',
-          top: 14,
-          left: 16,
-          zIndex: 900,
-          height: 36,
-          padding: '0 13px',
-          border: '1px solid #40594a',
-          borderRadius: 9,
-          background: '#18251d',
-          color: '#e5f1e8',
-          fontSize: 12,
-          fontWeight: 600,
-          cursor: 'pointer'
-        }}
-        onClick={() => setSiteMarkerMode(true)}
-      >
-        Open Site Marker
-      </button>
+      {siteMarkerButton}
       <NewTabPage
       newTabData={newTabData}
       todayData={braveNewsData}
