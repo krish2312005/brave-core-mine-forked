@@ -89,7 +89,12 @@ function normalizeSection(raw: Partial<Section> & { kind?: string; title?: strin
 function loadBoard(): Board {
   const rawPins = readStorage<unknown>(PINS_KEY, [])
   const rawSections = readStorage<unknown>(SECTIONS_KEY, [])
-  const hadSections = window.localStorage.getItem(SECTIONS_KEY) !== null
+  let hadSections = false
+  try {
+    hadSections = window.localStorage.getItem(SECTIONS_KEY) !== null
+  } catch {
+    // Continue with an empty board when storage is unavailable.
+  }
   const pins = Array.isArray(rawPins)
     ? rawPins.filter((item): item is BoardItem => !!item && typeof item === 'object' &&
       (typeof (item as Bookmark).url === 'string' ||
