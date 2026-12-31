@@ -13,7 +13,7 @@ type Section = {
 }
 type Bookmark = {
   id: string; title: string; url: string; notes?: string; color?: string
-  sectionId: string | null; createdAt: number; updatedAt: number
+  sectionId: string | null; createdAt: number; updatedAt: number; kind?: undefined
 }
 type Note = {
   id: string; kind: 'note'; title: string; body: string; sectionId: string
@@ -369,7 +369,15 @@ function SiteMarkerPage ({ onExit }: Props) {
         <div className="sm-actions">
           <div className="sm-apps-wrap" ref={appsWrap}>
             <button className="sm-button sm-icon-button" type="button" aria-label="Google apps"
-              aria-haspopup="menu" aria-expanded={appsOpen} onClick={() => setAppsOpen(value => !value)}>⠿</button>
+              aria-haspopup="menu" aria-expanded={appsOpen} onClick={() => setAppsOpen(value => !value)}>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <g fill="currentColor">
+                  <circle cx="5" cy="5" r="1.8" /><circle cx="12" cy="5" r="1.8" /><circle cx="19" cy="5" r="1.8" />
+                  <circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" />
+                  <circle cx="5" cy="19" r="1.8" /><circle cx="12" cy="19" r="1.8" /><circle cx="19" cy="19" r="1.8" />
+                </g>
+              </svg>
+            </button>
             {appsOpen && (
               <div className="sm-apps-panel" role="menu" aria-label="Google apps">
                 <div className="sm-apps-grid">
