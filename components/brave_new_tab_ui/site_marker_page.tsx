@@ -196,6 +196,14 @@ function SiteMarkerPage ({ onExit }: Props) {
   const bookmarks = board.pins.filter((item): item is Bookmark => 'url' in item && !!item.url)
   const visibleBookmarks = bookmarks.filter(item =>
     (item.title + ' ' + item.url + ' ' + (item.notes || '')).toLowerCase().includes(filter.toLowerCase()))
+  const hasLoosePins = visibleBookmarks.some(item =>
+    !item.sectionId || !board.sections.some(section => section.id === item.sectionId && section.kind === 'pins'))
+  const renderedSections = hasLoosePins
+    ? [...board.sections, {
+      id: '__unassigned__', kind: 'pins' as const, title: 'Unsorted', color: '#47574b',
+      x: 0, y: 0, w: 420, h: 300, updatedAt: 0,
+    }]
+    : board.sections
   const updateItem = (id: string, patch: Partial<BoardItem>) => {
     setBoard(previous => ({
       ...previous,
@@ -304,7 +312,7 @@ function SiteMarkerPage ({ onExit }: Props) {
     }))
   }
 
-  const moveItem = (id: string, target: string) => {
+  const moveItem = (id: string, target: string | null) => {
     setBoard(previous => ({
       ...previous,
       pins: previous.pins.map(item => item.id === id
@@ -426,8 +434,10 @@ function SiteMarkerPage ({ onExit }: Props) {
         </div>
 
         <div className="sm-board">
-          {board.sections.map(section => {
-            const groupPins = visibleBookmarks.filter(item => item.sectionId === section.id).sort((a, b) =>
+          {renderedSections.map(section => {
+            const groupPins = visibleBookmarks.filter(item => section.id === '__unassigned__'
+              ? !item.sectionId || !board.sections.some(value => value.id === item.sectionId && value.kind === 'pins')
+              : item.sectionId === section.id).sort((a, b) =>
               sort === 'az' ? a.title.localeCompare(b.title) : sort === 'new' ? b.createdAt - a.createdAt : 0)
             const notes = board.pins.filter((item): item is Note => item.kind === 'note' && item.sectionId === section.id)
             const card = board.pins.find((item): item is TaskCard =>
@@ -440,7 +450,9 @@ function SiteMarkerPage ({ onExit }: Props) {
                 onDragLeave={() => setDragTarget(value => value === section.id ? null : value)}
                 onDrop={event => {
                   event.preventDefault()
-                  if (draggedId && section.kind === 'pins') moveItem(draggedId, section.id)
+                  if (draggedId && section.kind === 'pins') {
+                    moveItem(draggedId, section.id === '__unassigned__' ? null : section.id)
+                  }
                   setDraggedId(null)
                   setDragTarget(null)
                 }}>
