@@ -9,6 +9,7 @@ import { connect } from 'react-redux'
 
 // Components
 import NewTabPage from './newTab'
+import SiteMarkerPage from '../site_marker_page'
 
 // Utils
 import * as PreferencesAPI from '../api/preferences'
@@ -31,14 +32,76 @@ interface Props {
 
 function DefaultPage (props: Props) {
   const { newTabData, braveNewsData, braveVPNData, gridSitesData, actions } = props
+  const [siteMarkerMode, setSiteMarkerMode] = React.useState(() => {
+    try {
+      return !props.newTabData.isIncognito &&
+        window.localStorage.getItem('brave-site-marker.mode.v1') === '1'
+    } catch {
+      return false
+    }
+  })
+
+  React.useEffect(() => {
+    try {
+      window.localStorage.setItem('brave-site-marker.mode.v1', siteMarkerMode ? '1' : '0')
+    } catch {
+      // Private profiles may disable persistent storage.
+    }
+  }, [siteMarkerMode])
+
+  if (siteMarkerMode && !newTabData.isIncognito) {
+    return <SiteMarkerPage onExit={() => setSiteMarkerMode(false)} />
+  }
 
   // don't render if user prefers an empty page
   if (props.newTabData.showEmptyPage && !props.newTabData.isIncognito) {
-    return <div />
+    return (
+      <button
+        style={{
+          position: 'fixed',
+          top: 14,
+          left: 16,
+          zIndex: 900,
+          height: 36,
+          padding: '0 13px',
+          border: '1px solid #40594a',
+          borderRadius: 9,
+          background: '#18251d',
+          color: '#e5f1e8',
+          fontSize: 12,
+          fontWeight: 600,
+          cursor: 'pointer'
+        }}
+        onClick={() => setSiteMarkerMode(true)}
+      >
+        Open Site Marker
+      </button>
+    )
   }
 
   return (
-    <NewTabPage
+    <>
+      <button
+        style={{
+          position: 'fixed',
+          top: 14,
+          left: 16,
+          zIndex: 900,
+          height: 36,
+          padding: '0 13px',
+          border: '1px solid #40594a',
+          borderRadius: 9,
+          background: '#18251d',
+          color: '#e5f1e8',
+          fontSize: 12,
+          fontWeight: 600,
+          cursor: 'pointer'
+        }}
+        onClick={() => setSiteMarkerMode(true)}
+      >
+        Open Site Marker
+      </button>
+      <NewTabPage
       newTabData={newTabData}
       todayData={braveNewsData}
       braveVPNData={braveVPNData}
@@ -54,7 +117,8 @@ function DefaultPage (props: Props) {
       removeCustomImageBackground={background => getNTPBrowserAPI().pageHandler.removeCustomImageBackground(background) }
       setBraveBackground={selectedBackground => getNTPBrowserAPI().pageHandler.useBraveBackground(selectedBackground)}
       setColorBackground={(color, useRandomColor) => getNTPBrowserAPI().pageHandler.useColorBackground(color, useRandomColor) }
-    />
+      />
+    </>
   )
 }
 
